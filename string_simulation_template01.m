@@ -77,8 +77,8 @@ open(writerObj);
   title('Vibrating String Simulation', FontSize=32,Interpreter='latex')
 
 for m = 1:length(tlist)
-        set(string_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:6) Uf_func(tlist(m))])
-        set(mass_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:6) Uf_func(tlist(m))])
+        set(string_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
+        set(mass_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
 
         ylim([-.15, .15])
 xlim([0,.05])
