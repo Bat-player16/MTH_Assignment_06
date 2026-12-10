@@ -68,9 +68,9 @@ for i = 1:num_masses %normalize so you can see the difference
     Ur_mat(:,i) = Ur_mat(:,i)/max(abs(Ur_mat(:,i)));
 end
 
-
+establish = 0;
 % mode to test
-for mode_index = 3:3
+for mode_index = 1:6
     omega_Uf = omega_r(mode_index);
     Uf_func = @(t_in) Uf_function(amplitude_Uf,omega_Uf,t_in);
     dUfdt_func = @(t_in) dUfdt_function(amplitude_Uf,omega_Uf,t_in);
@@ -85,23 +85,31 @@ for mode_index = 3:3
     tspan = [0, 10];
     tlist = linspace(tspan(1), tspan(end), 1001);
     
-    %run intergration
+    %run integration
     [tlist, Vlist] = ode45(my_rate_func, tlist, V0);
+    fidelity=1000;
+plotsx=linspace(0,string_length,fidelity);
+plotsy=zeros(size(plotsx));
+for i=1:fidelity
+plotsy(i)=amplitude_Uf*sin((pi*mode_index/string_length)*plotsx(i));
+end
 
      % %% Initialize Simulation (also setup for video)
-  fig2 = figure(mode_index);
+  fig2 = figure(2);
   hold on
   subplot(2,1,2)
-  plot(tlist, Vlist(:,1))
+  xlim([0,string_length])
+  ylim([-1.5*amplitude_Uf,1.5*amplitude_Uf])
+  plot(plotsx, plotsy)
   xlabel('Time (s)', FontSize=20,Interpreter='latex')
   ylabel('Y Position (-)', FontSize=20,Interpreter='latex')
-  title('Vibrating String Mode 3', FontSize=32,Interpreter='latex')
+  title(sprintf('Vibrating String Mode %d', mode_index), FontSize=32,Interpreter='latex')
 
   hold off
   subplot(2,1,1)
   hold on;
-  string_path = plot(nan, nan, 'LineWidth', 1.5, 'Color','k');
-  mass_path = plot(nan, nan, 'o', MarkerFaceColor='r' );
+  string_path = plot(nan, nan, 'LineWidth', 3, 'Color','k');
+  mass_path = plot(nan, nan, 'o', MarkerFaceColor='r' , MarkerSize=12);
 
  set(fig2,'units','pixels','position',[0 0 1440 1080]);
   xlabel('X Position (-)', FontSize=20,Interpreter='latex')
@@ -110,6 +118,7 @@ for mode_index = 3:3
 
 
     % VIDEO STUFF %%
+    if establish==0
 fname='Silly_String_Modes.avi';
 mypath1 = 'C:\Users\msmith2\';
 mypath2 = 'Downloads';
@@ -117,7 +126,8 @@ mypath2 = 'Downloads';
 input_fname = [mypath1, mypath2,fname];
 writerObj = VideoWriter(fname,'Motion JPEG AVI');
 open(writerObj);
-
+establish = 1;
+    end
 for m = 1:length(tlist)
         set(string_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:6) Uf_func(tlist(m))])
         set(mass_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:6) Uf_func(tlist(m))])
@@ -130,9 +140,10 @@ xlim([0,.05])
         % VIDEO STUFF 2, ELECTRIC BOOGALOO
         current_frame = getframe(fig2);
         writeVideo(writerObj,current_frame);
-        pause(.01)
+        pause(.001)
+end
+
+clf
 end
 %MORE VIDEO STUFF
 close(writerObj)
-
-end

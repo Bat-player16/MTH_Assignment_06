@@ -40,14 +40,19 @@ string_params.dx = dx;
 string_params.w_in = w_in;
 string_params.p_roe = p_roe;
 string_params.c_wave = c_wave;
+string_params.h_in=h_in;
+string_params.w_in=h_in;
+
+
 
 
 %load string_params into rate function
-my_rate_func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
+my_rate_func = @(t_in,V_in) string_rate_func02(t_in,V_in,string_params);
 
 %initial conditions
-U0 = linspace(0, string_length, num_masses+2)'; % needs to be vertical
-U0 = U0(2:end-1);
+xlist = linspace(0, string_length, num_masses+2)'; % needs to be vertical
+
+U0 = zeros(num_masses, 1);
 dUdt0 = zeros(num_masses, 1);
 V0 = [U0;dUdt0];
 
@@ -79,16 +84,49 @@ open(writerObj);
   hold on;
   string_path = plot(nan, nan, 'LineWidth', 1.5, 'Color','k');
   mass_path = plot(nan, nan, 'o', MarkerFaceColor='r' );
+  peak_path = plot(nan, nan, '--','LineWidth', 1.5, 'Color','b');
+
 
  set(fig2,'units','pixels','position',[0 0 1440 1080]);
-  xlabel('X Position (-)', FontSize=20,Interpreter='latex')
-  ylabel('Y Position (-)', FontSize=20,Interpreter='latex')
+  xlabel('X Position (-)', FontSize=28,Interpreter='latex')
+  ylabel('Y Position (-)', FontSize=28,Interpreter='latex')
   title('Travelling Wave Simulation', FontSize=32,Interpreter='latex')
 
-for m = 1:length(tlist)
-        set(string_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
-        set(mass_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
+peak_position=string_length.*ones(size(tlist));
 
+change=c_wave*(tlist(2)-tlist(1));
+
+peak_position_vel=-change;
+change_multiplier=1;
+sign=-1;
+for i=2:length(tlist)
+    peak_position(i)=peak_position(i)+change*change_multiplier*sign;
+    if peak_position(i)==0
+
+        peak_position(i:end)=0;
+        change_multiplier=1;
+        sign=1;
+        
+
+    elseif peak_position(i)==string_length
+
+          peak_position(i:end)=string_length;
+          change_multiplier=1;
+          sign=-1;
+    else
+        change_multiplier=change_multiplier+1;
+
+    end
+end
+
+ ax=gca;
+  ax.XAxis.FontSize = 14;
+
+ax.YAxis.FontSize = 14;
+for m = 1:length(tlist)
+        set(string_path,'XData',xlist,'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
+        set(mass_path,'XData',xlist,'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
+        set(peak_path,'XData',[peak_position(m) peak_position(m)],'YData',[-1 1])
         ylim([-.15, .15])
 xlim([0,.05])
 
@@ -97,7 +135,7 @@ xlim([0,.05])
         % VIDEO STUFF 2, ELECTRIC BOOGALOO
         current_frame = getframe(fig2);
         writeVideo(writerObj,current_frame);
-        pause(.01)
+        pause(.005)
 end
 %MORE VIDEO STUFF
 close(writerObj)

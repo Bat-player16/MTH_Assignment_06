@@ -68,13 +68,18 @@ open(writerObj);
   % %% Initialize Simulation (also setup for video)
   fig2 = figure(2);
   hold on;
-  string_path = plot(nan, nan, 'LineWidth', 1.5, 'Color','k');
-  mass_path = plot(nan, nan, 'o', MarkerFaceColor='r' );
+  string_path = plot(nan, nan, 'LineWidth', 3, 'Color','k');
+  mass_path = plot(nan, nan, 'o', MarkerFaceColor='r', MarkerSize=12 );
 
  set(fig2,'units','pixels','position',[0 0 1440 1080]);
   xlabel('X Position (-)', FontSize=20,Interpreter='latex')
   ylabel('Y Position (-)', FontSize=20,Interpreter='latex')
   title('Vibrating String Simulation', FontSize=32,Interpreter='latex')
+  ax=gca;
+  ax.XAxis.FontSize = 14;
+
+ax.YAxis.FontSize = 14;
+
 
 for m = 1:length(tlist)
         set(string_path,'XData',[0;U0;string_params.L],'YData',[0 Vlist(m,1:num_masses) Uf_func(tlist(m))])
